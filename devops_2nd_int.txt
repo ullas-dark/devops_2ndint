@@ -1,0 +1,364 @@
+KUBERNETS
+
+deployment.yaml:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app-deployment
+  labels:
+    app: web-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-app
+  template:
+    metadata:
+      labels:
+        app: web-app
+    spec:
+      containers:
+      - name: hello-web
+        image: nginxdemos/hello:plain-text
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "100m"
+            memory: "128Mi"
+
+service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: web-app
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+
+Apply the Deployment
+---------------------------------------------------------------------------  
+
+command : kubectl apply -f deployment.yaml
+
+
+Apply the Service 
+------------------------------------
+
+command : kubectl apply -f service.yaml
+
+
+Check Pods
+-------------------------------------
+
+command : kubectl get pods
+
+
+Check Deployments 
+-----------------------------------------------------------
+
+command : kubectl get deployments
+
+
+Check Services 
+------------------------------------------------------------------------
+
+command : kubectl get services
+
+
+Display Pod details 
+--------------------------------------
+kubectl get pods -o wide
+
+
+Describe the Service 
+----------------------------------------------------
+command : kubectl describe service web-app-service
+command : kubectl get endpointslices -l kubernetes.io/service-name=web-app-service
+
+
+load-balancing demonstration
+----------------------------------------------------------------------------------
+kubectl run test-client --image=curlimages/curl --restart=Never -it --rm -- sh
+
+
+creating request
+---------------------------------------------------
+for i in $(seq 1 20); do
+  echo "Request $i"
+  curl -s http://web-app-service
+  echo
+done
+
+
+Availability
+=================================
+
+Show that both Pods are running
+--------------------------------------
+command : kubectl get pods
+
+
+Start continuous requests
+------------------------------
+command : kubectl run test-client --image=curlimages/curl --restart=Never -it --rm -- sh
+
+while true; do
+  curl -s http://web-app-service
+  echo
+  sleep 1
+done
+
+
+Delete one Pod
+-------------------
+kubectl get pods
+kubectl delete pod YOUR_POD_NAME
+
+
+Observe automatic recovery
+-------------------------------
+command : kubectl get pods -w
+
+Verify that availability is restored
+----------------------------------------
+kubectl get deployments
+kubectl get pods
+kubectl get endpointslices -l kubernetes.io/service-name=web-app-service
+
+Expected observations:
+- The Deployment returns to two ready replicas.
+- The deleted Pod has been replaced by a new Pod.
+- The Service endpoints include the two ready backend Pods again.
+
+To scale up / down 
+—---------------------------------------------------------
+
+Increases the number of Pods from 2 to 5. 
+Command : kubectl scale deployment web-app-deployment --replicas=5 
+
+Verify scale up -------------------------------------- 
+command : kubectl get deployments 
+command : kubectl get pods -o wide 
+command : kubectl get endpointslices -l kubernetes.io/service-name=web-app-service 
+
+Check load balancing across 5 Pods
+ -------------------------------------- 
+command : kubectl run test-client --image=curlimages/curl --restart=Never -it --rm -- sh 
+
+for i in $(seq 1 20); do 
+ echo "Request $i" 
+ curl -s http://web-app-service 
+ echo 
+done 
+
+
+6}SELENIUM
+
+1)open eclipse ide and create maven project  ids : project1,selenium1,filter:org.maven.quickstart
+2)inside src/main new class Ioncudos
+3)copy paste this
+
+import java.time.Duration;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+
+public class IonCudos {
+    public static void main(String[] args) throws Exception {
+        String username = "anilkumar.bh@vvce.ac.in", password = "", expectedTitle = "IONERP";
+        WebDriver driver = new ChromeDriver();
+
+        try {
+            driver.manage().window().maximize();
+            driver.get("https://vvce.ion-education.in/login");
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username"))).sendKeys(username);
+            driver.findElement(By.id("password")).sendKeys(password);
+            driver.findElement(By.xpath("//button[@type='submit' and normalize-space()='Sign In']")).click();
+
+            Thread.sleep(3000);
+            String actualTitle = driver.getTitle();
+            boolean isPass = expectedTitle.equals(actualTitle);
+
+            System.out.println("RESULT: " + (isPass ? "PASS" : "FAIL") + " (Actual Title: " + actualTitle + ")");
+            if (!isPass) throw new AssertionError("Expected: " + expectedTitle + ", Actual: " + actualTitle);
+        } finally {
+            driver.quit();
+        }
+    }
+}
+
+4)in pom.xml file find the dependency block and paste this 
+pomxml
+<!-- Source: https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
+<dependency>
+    <groupId>org.seleniumhq.selenium</groupId>
+    <artifactId>selenium-java</artifactId>
+    <version>4.34.0</version>
+</dependency>
+
+5)run
+
+
+4} TERRAFORM
+1)download terraform and put in programfiles 
+2)copy the path and edit variables ->path add new path
+3)create a  folder and open it in vs code ,create a new file inside that new folder opened in vs code 
+4) paste the below main.tf code
+
+main.tf
+
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 4.2.0"
+    }
+  }
+}
+
+provider "docker" {
+  host = "npipe:////.//pipe//docker_engine"
+}
+
+# Download Docker image
+resource "docker_image" "nginx" {
+  name         = "nginx:latest"
+  keep_locally = true
+}
+
+# Create Docker container
+resource "docker_container" "nginx" {
+  image = docker_image.nginx.image_id
+  name  = "my-nginx"
+
+  ports {
+    internal = 80
+    external = 8000
+  }
+}
+COMMANDS: 
+terraform init
+terraform fmt,
+terraform validate,
+terrform plan,
+terraform apply,
+docker ps,
+
+terrform plan,
+terraform apply,
+docker ps,
+
+terraform destroy,
+docker ps,
+terraform state list,
+terraform show
+
+10} JENKINS
+
+1)first check the version of python and where it is and then edit variable and new path
+2)then create a folder jenkins_docker_main fork the code in github.com/ullas-dark
+
+3)in the terminal of vs code of this folder location
+commands:
+
+Pulling and Docker Registry
+------------------------------------------------------------
+docker run -d -p 5000:5000 --restart=always --name local-registry registry:2
+
+Check the iamge is pushed in to the Registry
+--------------------------------------------------------
+http://localhost:5000/v2/student-demo-app/tags/list or v2/catalog
+
+python command not found fx
+--------------------------------
+'C:\\Users\\VVCE\\AppData\\Local\\Programs\\Python\\Python311\\python.exe test.py'
+
+Delete the image and pull from the Registry
+------------------------------------------------------------------
+docker pull localhost:5000/anil-demo-app:1
+
+
+8}SONARQB:
+
+1) docker commands in cmd 
+	docker pull anilkumarbh/abh-json:1.0
+	docker images
+	docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
+	
+
+S.
+The first POST on a fresh container creates id 2. If your POST returns another id, use that
+number in requests 3 to 6.
+
+1. POST: create a post
+POST http://localhost:4000/posts
+
+Body:
+{
+"title": "DevOps Lab Exam",
+"body": "Testing POST via Docker",
+"userId": 1
+}
+
+Tests:
+	pm.test("Status 201", () => pm.response.to.have.status(201));
+	pm.test("Check Title", () => 
+	pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+2. GET: all posts
+GET http://localhost:4000/posts
+
+Tests:
+	pm.test("Status 200", () => pm.response.to.have.status(200));
+
+3. GET: one post by id
+GET http://localhost:4000/posts/2
+
+Tests:
+	pm.test("Status 200", () => pm.response.to.have.status(200));
+	pm.test("Check Title", () => 
+	pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+4. PUT: update the post
+PUT http://localhost:4000/posts/2
+
+Body:
+{
+"title": "Updated Local Post",
+"body": "Updated via PUT",
+"userId": 1
+
+}
+
+Tests:
+	pm.test("Status 200", () => pm.response.to.have.status(200));
+	pm.test("Check Update", () => 
+	pm.expect(pm.response.json().title).to.eql("Updated Local Post"));
+
+5. DELETE: remove the post
+DELETE http://localhost:4000/posts/2
+
+Tests:
+	pm.test("Status 200", () => pm.response.to.have.status(200));
+
+6. GET after delete: negative test
+GET http://localhost:4000/posts/2
+
+Tests:
+	pm.test("Status 404", () => pm.response.to.have.status(404));
